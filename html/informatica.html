@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Cuadro N°1. Actividades de Procesos de Sistemas</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 20px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid #000; padding: 8px; text-align: center; font-size: 12px; }
+    th { background-color: #f0f0f0; font-weight: bold; }
+    .section { background-color: #e0e0e0; font-weight: bold; text-align: left; }
+    .total { background-color: #d0d0d0; font-weight: bold; }
+    .left { text-align: left; }
+    input { width: 100%; border: none; background: transparent; text-align: center; font-size: 12px; }
+    input[readonly] { background: #f9f9f9; }
+    h3 { text-align: center; }
+  </style>
+</head>
+<body>
+  <h3>Cuadro N°1. Actividades de Procesos de Sistemas</h3>
+  <table>
+    <tr>
+      <th rowspan="3">Gestión</th>
+      <th colspan="6"><input type="text" value="SEPTIEMBRE"></th>
+      <th rowspan="3">Total</th>
+    </tr>
+    <tr>
+      <th><input type="text" value="01 AL 05"></th>
+      <th><input type="text" value="08 AL 12"></th>
+      <th><input type="text" value="15 AL 19"></th>
+      <th><input type="text" value="22 AL 26"></th>
+      <th><input type="text" value="29 AL 30"></th>
+      <th><input type="text" value="Total"></th>
+    </tr>
+    <tr>
+      <th colspan="6"></th>
+    </tr>
+    <!-- Actualización de sistemas -->
+    <tr>
+      <td class="section left" rowspan="1">Actualización de sistemas</td>
+      <td><input type="text" value=""></td>
+      <td><input type="text" value=""></td>
+      <td><input type="text" value=""></td>
+      <td><input type="text" value=""></td>
+      <td><input type="text" value=""></td>
+      <td><input type="text" value="0" readonly></td>
+    </tr>
+    
+    <!-- Inducción -->
+    <tr>
+      <td class="section left" rowspan="1">Inducción</td>
+      <td><input type="text" value=""></td>
+      <td><input type="text" value=""></td>
+      <td><input type="text" value=""></td>
+      <td><input type="text" value=""></td>
+      <td><input type="text" value=""></td>
+      <td><input type="text" value="0" readonly></td>
+    </tr>
+    
+    <!-- Emisión de certificados electrónicos -->
+    <tr>
+      <td class="section left" rowspan="1">Emisión de certificados electrónicos</td>
+      <td><input type="text" value=""></td>
+      <td><input type="text" value=""></td>
+      <td><input type="text" value=""></td>
+      <td><input type="text" value=""></td>
+      <td><input type="text" value=""></td>
+      <td><input type="text" value="0" readonly></td>
+    </tr>
+    
+    <!-- Soporte técnico de sistemas -->
+    <tr>
+      <td class="section left" rowspan="1">Soporte técnico de sistemas</td>
+      <td><input type="text" value=""></td>
+      <td><input type="text" value=""></td>
+      <td><input type="text" value=""></td>
+      <td><input type="text" value=""></td>
+      <td><input type="text" value=""></td>
+      <td><input type="text" value="0" readonly></td>
+    </tr>
+    
+    <!-- Total general -->
+    <tr class="total">
+      <td class="left">Total</td>
+      <td><input type="text" value="0" readonly></td>
+      <td><input type="text" value="0" readonly></td>
+      <td><input type="text" value="0" readonly></td>
+      <td><input type="text" value="0" readonly></td>
+      <td><input type="text" value="0" readonly></td>
+      <td><input type="text" value="0" readonly></td>
+    </tr>
+    <tr><td colspan="8"><button onclick="window.location.href='proceso_informatica.php'">Enviar</button></td></tr>
+  </table>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      // Update row totals
+      function updateRowTotals() {
+        const dataRows = document.querySelectorAll('tr:has(.section)');
+        dataRows.forEach(row => {
+          const periodInputs = row.querySelectorAll('input[type="text"]:not([readonly])');
+          let sum = 0;
+          periodInputs.forEach(input => {
+            sum += parseFloat(input.value) || 0;
+          });
+          const totalInput = row.querySelector('input[readonly]');
+          totalInput.value = sum;
+        });
+      }
+
+      // Update general total
+      function updateGeneralTotal() {
+        const generalRow = document.querySelector('tr.total');
+        let periodSums = [0, 0, 0, 0, 0];
+        const allDataRows = document.querySelectorAll('tr:has(.section)');
+        allDataRows.forEach(row => {
+          const periodInputs = row.querySelectorAll('input[type="text"]:not([readonly])');
+          periodInputs.forEach((input, index) => {
+            periodSums[index] += parseFloat(input.value) || 0;
+          });
+        });
+        const generalInputs = generalRow.querySelectorAll('input[readonly]');
+        generalInputs.forEach((input, index) => {
+          if (index < 5) {
+            input.value = periodSums[index];
+          } else {
+            // Sum of all row totals (last column of each row)
+            let totalSum = 0;
+            const rowTotals = document.querySelectorAll('tr:has(.section) input[readonly]');
+            rowTotals.forEach((input, idx) => {
+              // Only sum the last input in each row (total column)
+              if ((idx + 1) % 6 === 0) {
+                totalSum += parseFloat(input.value) || 0;
+              }
+            });
+            input.value = totalSum;
+          }
+        });
+      }
+
+      // Event listeners for all editable inputs
+      const editableInputs = document.querySelectorAll('input[type="text"]:not([readonly])');
+      editableInputs.forEach(input => {
+        input.addEventListener('input', function() {
+          updateRowTotals();
+          updateGeneralTotal();
+        });
+      });
+
+      // Initial calculation
+      updateRowTotals();
+      updateGeneralTotal();
+    });
+  </script>
+
+  <br><br>
+  <h3>Cuadro N°2. Medios de recepción de las solicitudes por usuarias y usuarios </h3>
+  <table>
+    <tr>
+      <th rowspan="3">Gestión</th>
+      <th colspan="6"><input type="text" value="SEPTIEMBRE"></th>
+      <th rowspan="3">Total</th>
+    </tr>
+    <tr>
+      <th><input type="text" value="01 AL 05"></th>
+      <th><input type="text" value="08 AL 12"></th>
+      <th><input type="text" value="15 AL 19"></th>
+      <th><input type="text" value="22 AL 26"></th>
+      <th><input type="text" value="29 AL 30"></th>
+      <th><input type="text" value="Total"></th>
+    </tr>
+    <tr>
+      <th colspan="6"></th>
+    </tr>
+    <!-- Memorandum -->
+    <tr>
+      <td class="section left" rowspan="1">Memorandum</td>
+      <td><input type="text" value=""></td>
+      <td><input type="text" value=""></td>
+      <td><input type="text" value=""></td>
+      <td><input type="text" value=""></td>
+      <td><input type="text" value=""></td>
+      <td><input type="text" value="0" readonly></td>
+    </tr>
+    
+    <!-- Correo Electronico -->
+    <tr>
+      <td class="section left" rowspan="1">Correo Electronico</td>
+      <td><input type="text" value=""></td>
+      <td><input type="text" value=""></td>
+      <td><input type="text" value=""></td>
+      <td><input type="text" value=""></td>
+      <td><input type="text" value=""></td>
+      <td><input type="text" value="0" readonly></td>
+    </tr>
+    
+    <!-- Whatsap/Llamadas Telefonicas -->
+    <tr>
+      <td class="section left" rowspan="1">Whatsap/Llamadas Telefonicas</td>
+      <td><input type="text" value=""></td>
+      <td><input type="text" value=""></td>
+      <td><input type="text" value=""></td>
+      <td><input type="text" value=""></td>
+      <td><input type="text" value=""></td>
+      <td><input type="text" value="0" readonly></td>
+    </tr>
+    
+    <!-- Presencial -->
+    <tr>
+      <td class="section left" rowspan="1">Presencial</td>
+      <td><input type="text" value=""></td>
+      <td><input type="text" value=""></td>
+      <td><input type="text" value=""></td>
+      <td><input type="text" value=""></td>
+      <td><input type="text" value=""></td>
+      <td><input type="text" value="0" readonly></td>
+    </tr>
+    
+    <!-- Total general -->
+    <tr class="total">
+      <td class="left">Total</td>
+      <td><input type="text" value="0" readonly></td>
+      <td><input type="text" value="0" readonly></td>
+      <td><input type="text" value="0" readonly></td>
+      <td><input type="text" value="0" readonly></td>
+      <td><input type="text" value="0" readonly></td>
+      <td><input type="text" value="0" readonly></td>
+    </tr>
+    <tr><td colspan="8"><button onclick="window.location.href='proceso_informatica.php'">Enviar</button></td></tr>
+  </table>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      // Update row totals
+      function updateRowTotals() {
+        const dataRows = document.querySelectorAll('tr:has(.section)');
+        dataRows.forEach(row => {
+          const periodInputs = row.querySelectorAll('input[type="text"]:not([readonly])');
+          let sum = 0;
+          periodInputs.forEach(input => {
+            sum += parseFloat(input.value) || 0;
+          });
+          const totalInput = row.querySelector('input[readonly]');
+          totalInput.value = sum;
+        });
+      }
+
+      // Update general total
+      function updateGeneralTotal() {
+        const generalRow = document.querySelector('tr.total');
+        let periodSums = [0, 0, 0, 0, 0];
+        const allDataRows = document.querySelectorAll('tr:has(.section)');
+        allDataRows.forEach(row => {
+          const periodInputs = row.querySelectorAll('input[type="text"]:not([readonly])');
+          periodInputs.forEach((input, index) => {
+            periodSums[index] += parseFloat(input.value) || 0;
+          });
+        });
+        const generalInputs = generalRow.querySelectorAll('input[readonly]');
+        generalInputs.forEach((input, index) => {
+          if (index < 5) {
+            input.value = periodSums[index];
+          } else {
+            // Sum of all row totals (last column of each row)
+            let totalSum = 0;
+            const rowTotals = document.querySelectorAll('tr:has(.section) input[readonly]');
+            rowTotals.forEach((input, idx) => {
+              // Only sum the last input in each row (total column)
+              if ((idx + 1) % 6 === 0) {
+                totalSum += parseFloat(input.value) || 0;
+              }
+            });
+            input.value = totalSum;
+          }
+        });
+      }
+
+      // Event listeners for all editable inputs
+      const editableInputs = document.querySelectorAll('input[type="text"]:not([readonly])');
+      editableInputs.forEach(input => {
+        input.addEventListener('input', function() {
+          updateRowTotals();
+          updateGeneralTotal();
+        });
+      });
+
+      // Initial calculation
+      updateRowTotals();
+      updateGeneralTotal();
+    });
+  </script>
+
+  <br><br><br>
+
+  <table>
+        <thead>
+            <tr>
+                <th colspan="2">Cuadro N° 3. Otras actividades</th>
+            </tr>
+            <tr>
+                <th>Actividad</th>
+                <th>Fecha</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr><td><input type="text" /></td><td><input type="text" /></td></tr>
+            <tr><td><input type="text" /></td><td><input type="text" /></td></tr>
+            <tr><td><input type="text" /></td><td><input type="text" /></td></tr>
+            <tr><td><input type="text" /></td><td><input type="text" /></td></tr>
+            <tr><td><input type="text" /></td><td><input type="text" /></td></tr>
+            <tr><td colspan="2"><button onclick="window.location.href='proceso_informatica.php'">Enviar</button></td></tr>
+        </tbody>
+    </table>
+
+    <br><br><br>
+
+    <table>
+        <thead>
+            <tr>
+                <th colspan="3">Cuadro N° 4. Elaboración de sistemas</th>
+            </tr>
+            <tr>
+                <th>Nombre</th>
+                <th>Descripción</th>
+                <th>Fecha</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr><td><input type="text" /></td><td><input type="text" /></td><td><input type="text" /></td></tr>
+            <tr><td><input type="text" /></td><td><input type="text" /></td><td><input type="text" /></td></tr>
+            <tr><td><input type="text" /></td><td><input type="text" /></td><td><input type="text" /></td></tr>
+            <tr><td><input type="text" /></td><td><input type="text" /></td><td><input type="text" /></td></tr>
+            <tr><td><input type="text" /></td><td><input type="text" /></td><td><input type="text" /></td></tr>
+            <tr><td colspan="3"><button onclick="window.location.href='proceso_informatica.php'">Enviar</button></td></tr>
+        </tbody>
+    </table>
+
+    <br><br><br>
+
+    <table>
+        <thead>
+            <tr>
+                <th colspan="4">Cuadro N° 5. Actualización de sistemas</th>
+            </tr>
+            <tr>
+                <th>Nombre del sistema</th>
+                <th>Nombre del módulo</th>
+                <th>Tipo de gestión</th>
+                <th>Fecha</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr><td><input type="text" /></td><td><input type="text" /></td><td><input type="text" /></td><td><input type="text" /></td></tr>
+            <tr><td><input type="text" /></td><td><input type="text" /></td><td><input type="text" /></td><td><input type="text" /></td></tr>
+            <tr><td><input type="text" /></td><td><input type="text" /></td><td><input type="text" /></td><td><input type="text" /></td></tr>
+            <tr><td><input type="text" /></td><td><input type="text" /></td><td><input type="text" /></td><td><input type="text" /></td></tr>
+            <tr><td><input type="text" /></td><td><input type="text" /></td><td><input type="text" /></td><td><input type="text" /></td></tr>
+            <tr><td colspan="4"><button onclick="window.location.href='proceso_informatica.php'">Enviar</button></td></tr>
+        </tbody>
+    </table>
+
+    <br><br><br>
+
+     <table>
+        <thead>
+            <tr>
+                <th colspan="5">Cuadro N° 6. Descripción del Soporte Técnico</th>
+            </tr>
+            <tr>
+                <th>Tipo de gestión</th>
+                <th>Nombre del departamento</th>
+                <th>Nombre de la usuaria y usuario</th>
+                <th>Observación</th>
+                <th>Fecha</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr><td><input type="text" /></td><td><input type="text" /></td><td><input type="text" /></td><td><input type="text" /></td><td><input type="text" /></td></tr>
+            <tr><td><input type="text" /></td><td><input type="text" /></td><td><input type="text" /></td><td><input type="text" /></td><td><input type="text" /></td></tr>
+            <tr><td><input type="text" /></td><td><input type="text" /></td><td><input type="text" /></td><td><input type="text" /></td><td><input type="text" /></td></tr>
+            <tr><td><input type="text" /></td><td><input type="text" /></td><td><input type="text" /></td><td><input type="text" /></td><td><input type="text" /></td></tr>
+            <tr><td><input type="text" /></td><td><input type="text" /></td><td><input type="text" /></td><td><input type="text" /></td><td><input type="text" /></td></tr>
+            <tr><td><input type="text" /></td><td><input type="text" /></td><td><input type="text" /></td><td><input type="text" /></td><td><input type="text" /></td></tr>
+            <tr><td><input type="text" /></td><td><input type="text" /></td><td><input type="text" /></td><td><input type="text" /></td><td><input type="text" /></td></tr>
+            <tr><td><input type="text" /></td><td><input type="text" /></td><td><input type="text" /></td><td><input type="text" /></td><td><input type="text" /></td></tr>
+            <tr><td colspan="5"><button onclick="window.location.href='proceso_informatica.php'">Enviar</button></td></tr>
+        </tbody>
+    </table>
+</body>
+</html>
